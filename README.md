@@ -2,11 +2,30 @@
 
 Centralized identity and single sign-on for first-party applications.
 
-**Planning stage** · Target 0.1.0 · License pending
+**Local foundation shell (unreleased)** · Target 0.1.0 · License pending
 
 ## Getting started
 
-Read [AGENTS.md](AGENTS.md) and start with [ANCHOR-INIT-001](docs/tasks/ANCHOR-INIT-001.md) on a separate branch. Setup commands will be verified during that task.
+Read [AGENTS.md](AGENTS.md) and start with [ANCHOR-INIT-001](docs/tasks/ANCHOR-INIT-001.md) on a separate branch.
+
+### Workspace layout
+
+- `apps/anchor` — SvelteKit, Svelte 5, strict TypeScript, Tailwind v4, and `@sveltejs/adapter-cloudflare` bilingual preview shell.
+- `.env.example` — Placeholder-only environment template. Never commit real credentials or local state.
+
+### Local verification commands
+
+Run from the repository root:
+
+```sh
+bun install --frozen-lockfile
+bun run check
+bun run test
+bun run build
+bun run test:e2e
+```
+
+Playwright sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` when launching `vite preview` so local E2E smoke tests can run on environments where `workerd` cannot be spawned (e.g., restricted Windows/Node 26 setups). Standard builds still use `@sveltejs/adapter-cloudflare` unchanged.
 
 ## Documentation
 
