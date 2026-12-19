@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+- Local-only Cloudflare D1 binding (`DB` with synthetic identifiers) in `apps/anchor/cloudflare.config.ts`, typed server-only Drizzle D1 module (`apps/anchor/src/lib/server/db/`) using `cloudflare:workers`, pinned `drizzle-orm@0.45.4`, `drizzle-kit@0.31.11`, and `@cloudflare/workers-types@5.20261216.1` (`ANCHOR-DB-001`).
+- Synthetic `infrastructure_probe` schema, `apps/anchor/drizzle.config.ts`, initial generated migration (`apps/anchor/drizzle/0000_redundant_titanium_man.sql` and metadata), and root scripts `db:generate`, `db:migrate:local`, and `test:db`.
+- Isolated real `workerd` D1 integration test (`apps/anchor/scripts/db-integration.mjs` and `apps/anchor/tests/db/probe-worker.ts`) wired into the Linux `worker-smoke` CI job, with verified Worker process exit before restart and unit tests in `apps/anchor/src/db-integration.test.ts`.
+
+### Changed
+- Reconciled `apps/anchor/wrangler.jsonc` as a CLI-only local D1 migration config, removing the stale `.svelte-kit/cloudflare/_worker.js` entrypoint and `assets` block in favor of `cloudflare.config.ts`.
+- Updated `README.md`, `docs/PROJECT_STATUS.md`, `docs/TECH_STACK.md`, `docs/adr/004.md`, and `docs/adr/005.md` to reflect the published `v0.1.0` baseline and `ANCHOR-DB-001` local D1 validation status.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

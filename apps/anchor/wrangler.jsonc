@@ -1,11 +1,16 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  // CLI-only configuration for local D1 migration commands (wrangler d1 migrations apply --local).
+  // Application runtime configuration lives in cloudflare.config.ts (SvelteKit 3 / adapter-cloudflare).
   "name": "anchor-local-smoke",
-  "main": ".svelte-kit/cloudflare/_worker.js",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "binding": "ASSETS",
-    "directory": ".svelte-kit/cloudflare"
-  }
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anchor-local-db",
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "./drizzle"
+    }
+  ]
 }

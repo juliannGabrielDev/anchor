@@ -6,8 +6,9 @@
 | Tooling | Bun workspaces, Biome, `svelte-check` | Implemented; frozen install and `bun run check` pass locally and in CI |
 | Tests | Vitest and Playwright (Chromium) | Implemented; unit tests and bilingual E2E flow pass locally and in CI |
 | Worker smoke | Cloudflare `vite preview` (`@cloudflare/vite-plugin` / `workerd`) | Implemented via `apps/anchor/scripts/worker-smoke.mjs` and `apps/anchor/cloudflare.config.ts` |
-| Infrastructure | Cloudflare Workers, Wrangler, D1 | Approved target (ADR-003); no D1 database or staging deployment exists yet |
-| Candidates | Drizzle, Better Auth, OAuth Provider | Conditional (ADR-004); require staging proof before adoption |
+| Infrastructure | Cloudflare Workers, Wrangler, D1 | Local-only D1 binding `DB` configured (`ANCHOR-DB-001`, pending review); no remote D1 database or staging deployment exists yet |
+| Database / ORM | Drizzle ORM, Drizzle Kit | Local-only validation implemented (`ANCHOR-DB-001`, pending review); remote/staging validation remains pending (ADR-004) |
+| Candidates | Better Auth, OAuth Provider | Conditional (ADR-004); require staging proof before adoption |
 
 ## Implemented versions (from `bun.lock` and manifests)
 
@@ -25,6 +26,9 @@
 - `vitest` `5.1.2`
 - `@playwright/test` `1.66.1`
 - `wrangler` `4.176.0` (pinned direct `devDependency`)
+- `@cloudflare/workers-types` `5.20261216.1` (pinned direct `devDependency`)
+- `drizzle-orm` `0.45.4` (pinned runtime `dependency`)
+- `drizzle-kit` `0.31.11` (pinned direct `devDependency`)
 
 ## CI runtime pins (`.github/workflows/ci.yml`)
 

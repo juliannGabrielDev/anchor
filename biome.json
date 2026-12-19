@@ -15,6 +15,7 @@
       "apps/anchor/dist",
       "apps/anchor/playwright-report",
       "apps/anchor/test-results",
+      "apps/anchor/drizzle/meta",
       "playwright-report",
       "test-results",
       "coverage",

@@ -1,6 +1,8 @@
 # Project status
 
-`v0.1.0` Foundations prerelease prepared (documentation PR pending review; not yet tagged or published). All five foundation tasks are merged into `main` with passing GitHub Actions CI. No authentication, OIDC implementation, D1 schema, staging deployment, or license exists yet.
+`v0.1.0` Foundations prerelease is published (`8e4a0b84578e71673b5e88ab6d9645034c9bfef6`, tag `v0.1.0`, PR #6). `v0.2.0` Core Infrastructure is in progress with `ANCHOR-DB-001` implemented locally and pending independent review. No authentication, OIDC implementation, production identity schema, staging deployment, or license exists yet.
+
+## v0.1.0 — Foundations (published)
 
 | Task | State | Verified evidence |
 | --- | --- | --- |
@@ -9,13 +11,20 @@
 | ANCHOR-DOCS-001 | Completed (PR #3, `6580c89`) | Merged at `6580c899609af8b58ef7630e3dc739acf13c2057`; PR CI [`50433375943`](https://github.com/juliannGabrielDev/anchor/actions/runs/50433375943) and `main` CI [`50433500645`](https://github.com/juliannGabrielDev/anchor/actions/runs/50433500645) succeeded |
 | ANCHOR-SEC-001 | Completed (PR #4, `0b2c3f0`) | Merged at `0b2c3f07f2fefc5dd98e04c6140de402ece051ce`; audit report [`docs/audits/ANCHOR-SEC-001.md`](audits/ANCHOR-SEC-001.md); `main` CI [`50436680827`](https://github.com/juliannGabrielDev/anchor/actions/runs/50436680827) succeeded |
 | ANCHOR-SEC-002 | Completed (PR #5, `cb7e951`) | Merged at `cb7e9513518ff783cab4eceb5485a6f7e956345a`; SvelteKit `3.5.3` migration ([ADR-005](adr/005.md)), `bun audit` 0 vulnerabilities; PR CI [`50439342915`](https://github.com/juliannGabrielDev/anchor/actions/runs/50439342915) and `main` CI [`50439661335`](https://github.com/juliannGabrielDev/anchor/actions/runs/50439661335) succeeded |
-| v0.1.0 Foundations prerelease | Prepared, pending review | Do not tag or publish until reviewed and approved by maintainer; **license pending** |
+| v0.1.0 Foundations prerelease | Published (PR #6, `8e4a0b8`) | Tag [`v0.1.0`](https://github.com/juliannGabrielDev/anchor/releases/tag/v0.1.0) at `8e4a0b84578e71673b5e88ab6d9645034c9bfef6`; `main` CI [`50440521420`](https://github.com/juliannGabrielDev/anchor/actions/runs/50440521420) succeeded; **license pending** |
+
+## v0.2.0 — Core Infrastructure (in progress)
+
+| Task | State | Verified evidence |
+| --- | --- | --- |
+| ANCHOR-DB-001 | Implemented on `feat/anchor-db-001`, pending review | Local Drizzle `0.45.4` / `drizzle-kit` `0.31.11` migration (`0000_redundant_titanium_man.sql`), idempotent apply twice, and real `workerd` D1 CRUD + restart persistence verified locally via `bun run test:db`. Remote/staging D1 and production identity schema remain pending. |
 
 ## Current notes & limitations
 
 - **License pending**: Anchor does not have a `LICENSE` file yet per maintainer decision. It is not open-source licensed.
-- **No runtime identity features**: Authentication, OIDC, D1 schema, and staging deployments are planned for `0.2.0+`.
+- **No runtime identity features**: Authentication, OIDC, production identity schema, and staging deployments remain planned for `0.3.0+`.
+- **Local-only D1 validation**: `ANCHOR-DB-001` validates a synthetic `infrastructure_probe` table locally in `workerd`. Remote D1, staging deployments, and Better Auth remain unvalidated ([ADR-004](adr/004.md)).
 - **Biome `1.9.4` Svelte exclusion**: `**/*.svelte` files are excluded from Biome (to avoid its `$props()` panic) and verified by `svelte-check`.
-- **Local Windows Playwright workaround**: `playwright.config.ts` sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` on `vite preview`; `worker-smoke` runs without that override.
+- **Local Windows Playwright workaround**: `playwright.config.ts` sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` on `vite preview`; `worker-smoke` and `test:db` run without that override.
 - **Browser coverage**: Playwright E2E currently runs on Chromium only.
 - **CI deprecation warning**: `actions/setup-node` on Node `22.24.0` emits a non-blocking `[DEP0040]` `punycode` warning.
