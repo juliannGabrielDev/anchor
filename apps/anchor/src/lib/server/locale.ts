@@ -1,5 +1,5 @@
-import { LOCALE_COOKIE_NAME, type Locale, resolveLocale } from '$lib/i18n';
 import type { Cookies } from '@sveltejs/kit';
+import { LOCALE_COOKIE_NAME, type Locale, resolveLocale } from '#lib/i18n';
 
 export function getRequestLocale(url: URL, cookies: Cookies, headers: Headers): Locale {
   return resolveLocale({

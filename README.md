@@ -47,7 +47,7 @@ git diff --check
 
 - `bun run check` runs Biome on supported JS/TS/JSON/CSS files (`**/*.svelte` excluded) and `svelte-check` on Svelte and TypeScript files.
 - `bun run test:e2e` runs Playwright Chromium against a fresh `vite preview` server (`reuseExistingServer: false`). It sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` for local Windows compatibility where `workerd` spawning previously failed; production builds keep `@sveltejs/adapter-cloudflare` unchanged.
-- `bun run test:worker` runs the actual generated `.svelte-kit/cloudflare/_worker.js` bundle locally under pinned Wrangler (`4.176.0` / `workerd`) without `ANCHOR_DISABLE_PLATFORM_PROXY` and verifies HTTP `200`, `<html lang="...">`, and expected SSR copy for `/?lang=en` and `/?lang=es`.
+- `bun run test:worker` runs the built Cloudflare Worker locally via SvelteKit 3's `vite preview` (`@cloudflare/vite-plugin` / `workerd`) without `ANCHOR_DISABLE_PLATFORM_PROXY`, verifying HTTP `200`, `<html lang="...">`, and expected SSR copy for `/?lang=en` and `/?lang=es` plus HTTP `404` (no leaked content) for internal paths (`/_worker.js`, `/wrangler.json`, `/wrangler.jsonc`, `/cloudflare.config.ts`, `/_headers`, `/.assetsignore`, `/package.json`, `/src/app.html`).
 
 ## Continuous integration
 

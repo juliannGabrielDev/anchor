@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
-  import LanguageSwitch from '$lib/components/LanguageSwitch.svelte';
-  import StatusBadge from '$lib/components/StatusBadge.svelte';
-  import SurfaceCard from '$lib/components/SurfaceCard.svelte';
-  import { buildLocaleUrl, LOCALE_COOKIE_NAME, type Locale, MESSAGES } from '$lib/i18n';
+  import LanguageSwitch from '#lib/components/LanguageSwitch.svelte';
+  import StatusBadge from '#lib/components/StatusBadge.svelte';
+  import SurfaceCard from '#lib/components/SurfaceCard.svelte';
+  import { buildLocaleUrl, LOCALE_COOKIE_NAME, type Locale, MESSAGES } from '#lib/i18n';
   import type { LayoutData } from './$types';
+
+  const browser = typeof window !== 'undefined';
 
   interface Props {
     data: LayoutData;

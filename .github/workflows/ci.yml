@@ -93,7 +93,7 @@ jobs:
           if-no-files-found: ignore
 
   worker-smoke:
-    name: Worker Smoke (Wrangler)
+    name: Worker Smoke (Cloudflare runtime)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -120,5 +120,5 @@ jobs:
           ANCHOR_DISABLE_PLATFORM_PROXY: ''
         run: bun run build
 
-      - name: Run Worker SSR smoke test under Wrangler
+      - name: Run Worker SSR and asset exposure smoke test
         run: bun run test:worker
