@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP_DIR = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const WORKER_ENTRY = resolve(APP_DIR, '.svelte-kit/cloudflare/_worker.js');
+const WORKER_ENTRY = resolve(APP_DIR, '.svelte-kit/output/server/index.js');
 const VITE_BIN = resolve(APP_DIR, 'node_modules/vite/bin/vite.js');
 const HOST = '127.0.0.1';
 const READINESS_TIMEOUT_MS = 30_000;
