@@ -1,6 +1,6 @@
 # Project status
 
-`v0.1.0` Foundations prerelease is published (`8e4a0b84578e71673b5e88ab6d9645034c9bfef6`, tag `v0.1.0`, PR #6). `v0.2.0` Core Infrastructure is in progress: `ANCHOR-DB-001` is merged (PR #7, `a910464`, CI `50544549251`), and `ANCHOR-DB-002` local environment isolation is implemented on `feat/anchor-db-002` pending independent review before remote staging provisioning. No authentication, OIDC implementation, production identity schema, production resources, or license exists yet.
+`v0.1.0` Foundations prerelease is published (`8e4a0b84578e71673b5e88ab6d9645034c9bfef6`, tag `v0.1.0`, PR #6). `v0.2.0` Core Infrastructure prerelease is **prepared and pending final review** (`ANCHOR-SEC-003`, not yet tagged or published). Both `ANCHOR-DB-001` and `ANCHOR-DB-002` are merged into `main` with passing CI. No authentication, OIDC implementation, production identity schema, production resources, or license exists yet.
 
 ## v0.1.0 — Foundations (published)
 
@@ -13,12 +13,13 @@
 | ANCHOR-SEC-002 | Completed (PR #5, `cb7e951`) | Merged at `cb7e9513518ff783cab4eceb5485a6f7e956345a`; SvelteKit `3.5.3` migration ([ADR-005](adr/005.md)), `bun audit` 0 vulnerabilities; PR CI [`50439342915`](https://github.com/juliannGabrielDev/anchor/actions/runs/50439342915) and `main` CI [`50439661335`](https://github.com/juliannGabrielDev/anchor/actions/runs/50439661335) succeeded |
 | v0.1.0 Foundations prerelease | Published (PR #6, `8e4a0b8`) | Tag [`v0.1.0`](https://github.com/juliannGabrielDev/anchor/releases/tag/v0.1.0) at `8e4a0b84578e71673b5e88ab6d9645034c9bfef6`; `main` CI [`50440521420`](https://github.com/juliannGabrielDev/anchor/actions/runs/50440521420) succeeded; **license pending** |
 
-## v0.2.0 — Core Infrastructure (in progress)
+## v0.2.0 — Core Infrastructure (prepared, pending review)
 
 | Task | State | Verified evidence |
 | --- | --- | --- |
 | ANCHOR-DB-001 | Completed (PR #7, `a910464`) | Merged at `a910464d9809d990a02739314e3a7c5fbb94d9b5`; `main` CI [`50544549251`](https://github.com/juliannGabrielDev/anchor/actions/runs/50544549251) succeeded (Quality, Chromium E2E, Worker Smoke, local D1 integration) |
-| ANCHOR-DB-002 | Staging validated on `feat/anchor-db-002`, pending PR/merge | Fail-closed environment isolation (`db-env.mjs`, `staging.mjs`, `db-env.test.ts`), `anchor-staging` deployed twice (`647d45bf` → `591f5614`) to a provisional `workers.dev` staging URL, `anchor-staging-db` migrated twice (2nd run no-op), synthetic probe persisted across redeploy and cleaned up. |
+| ANCHOR-DB-002 | Completed (PR #8, `72d07c0`) | Merged at `72d07c0e4fe47f80093a2642e5474a7ee420a471`; `main` CI [`50554123824`](https://github.com/juliannGabrielDev/anchor/actions/runs/50554123824) succeeded; staging migrated twice, deployed twice (`647d45bf` → `591f5614`) to a provisional `workers.dev` staging URL, synthetic probe persisted and cleaned up |
+| ANCHOR-SEC-003 | Prepared on `chore/anchor-sec-003`, pending review | Audit report [`docs/audits/ANCHOR-SEC-003.md`](audits/ANCHOR-SEC-003.md) (**GO** for `v0.2.0` Core Infrastructure prerelease only); do not tag or publish until reviewed and merged with green `main` CI |
 
 ## Current notes & limitations
 
