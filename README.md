@@ -2,20 +2,38 @@
 
 Centralized identity and single sign-on for first-party applications.
 
-**Local foundation shell (unreleased)** · Target 0.1.0 · License pending
+**Foundation milestone 0.1.0 (unreleased)** · Bilingual shell & CI verified · No auth, D1, staging, license, or release yet
+
+## Prerequisites
+
+- [Bun](https://bun.sh/) `1.4.4` (workspace package manager and script runner)
+- Node.js `22.24.0` (used in CI alongside Bun; runs Wrangler `4.176.0` and the Worker smoke script)
+- Git
+
+No cloud credentials, Cloudflare account, or database are required for the 0.1.0 foundation.
 
 ## Getting started
 
-Read [AGENTS.md](AGENTS.md) and start with [ANCHOR-INIT-001](docs/tasks/ANCHOR-INIT-001.md) on a separate branch.
+```sh
+git clone https://github.com/juliannGabrielDev/anchor.git
+cd anchor
+bun install --frozen-lockfile
+bun run dev
+```
 
-### Workspace layout
+Read [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](docs/PROJECT_STATUS.md), and [DEVELOPMENT_STANDARDS.md](docs/DEVELOPMENT_STANDARDS.md) before starting a new task branch.
+
+## Workspace layout
 
 - `apps/anchor` — SvelteKit, Svelte 5, strict TypeScript, Tailwind v4, and `@sveltejs/adapter-cloudflare` bilingual preview shell.
+- `apps/anchor/wrangler.jsonc` — Minimal local-only Wrangler configuration for Worker smoke testing (no `account_id`, D1, or routes).
+- `apps/anchor/scripts/worker-smoke.mjs` — Starts the built Worker under local Wrangler/`workerd` and verifies SSR locale responses.
+- `.github/workflows/ci.yml` — Linux CI workflow with SHA-pinned external Actions.
 - `.env.example` — Placeholder-only environment template. Never commit real credentials or local state.
 
-### Local verification commands
+## Local verification commands
 
-Run from the repository root:
+Run from the repository root in this order (build must precede Worker smoke):
 
 ```sh
 bun install --frozen-lockfile
@@ -24,11 +42,22 @@ bun run test
 bun run build
 bun run test:e2e
 bun run test:worker
+git diff --check
 ```
 
-Playwright sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` when launching `vite preview` so local E2E smoke tests can run on environments where `workerd` cannot be spawned (e.g., restricted Windows/Node 26 setups). Standard builds still use `@sveltejs/adapter-cloudflare` unchanged.
+- `bun run check` runs Biome on supported JS/TS/JSON/CSS files (`**/*.svelte` excluded) and `svelte-check` on Svelte and TypeScript files.
+- `bun run test:e2e` runs Playwright Chromium against a fresh `vite preview` server (`reuseExistingServer: false`). It sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` for local Windows compatibility where `workerd` spawning previously failed; production builds keep `@sveltejs/adapter-cloudflare` unchanged.
+- `bun run test:worker` runs the actual generated `.svelte-kit/cloudflare/_worker.js` bundle locally under pinned Wrangler (`4.176.0` / `workerd`) without `ANCHOR_DISABLE_PLATFORM_PROXY` and verifies HTTP `200`, `<html lang="...">`, and expected SSR copy for `/?lang=en` and `/?lang=es`.
 
-`bun run test:worker` starts the generated `.svelte-kit/cloudflare/_worker.js` bundle locally with pinned Wrangler (`wrangler.jsonc`, no cloud credentials or D1 bindings) and verifies HTTP 200 SSR responses for `/?lang=en` and `/?lang=es`. In CI (`.github/workflows/ci.yml`), this runs as a dedicated Linux `worker-smoke` job alongside `quality` and `e2e`.
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main` (`ubuntu-latest`, `permissions: contents: read`, `persist-credentials: false`, SHA-pinned Actions, Node `22.24.0`, Bun `1.4.4`):
+
+| Job | Name | Purpose |
+| --- | --- | --- |
+| `quality` | `Quality (check, test, build)` | Frozen install, Biome + `svelte-check`, Vitest unit tests, and production Cloudflare adapter build |
+| `e2e` | `Chromium E2E` | Lockfile-resolved Playwright Chromium install, fresh `vite preview` E2E suite, and 7-day diagnostic artifact upload (`playwright-diagnostics`) |
+| `worker-smoke` | `Worker Smoke (Wrangler)` | Production Cloudflare adapter build and real local Worker SSR smoke test under Wrangler/`workerd` |
 
 ## Documentation
 
@@ -42,7 +71,10 @@ Playwright sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` when launching `vite preview` 
 - [Public repository policy](docs/SECURITY.md)
 - [Initial threat model](docs/THREAT_MODEL.md)
 - [Conceptual data model](docs/DATA_MODEL.md)
+- [Changelog](CHANGELOG.md)
 - [ANCHOR-INIT-001 | Foundations](docs/tasks/ANCHOR-INIT-001.md)
+- [ANCHOR-OPS-001 | Continuous integration](docs/tasks/ANCHOR-OPS-001.md)
+- [ANCHOR-DOCS-001 | Foundation documentation audit](docs/tasks/ANCHOR-DOCS-001.md)
 - [ADR-001 | Product boundary](docs/adr/001.md)
 - [ADR-002 | Workspace layout](docs/adr/002.md)
 - [ADR-003 | Cloudflare infrastructure](docs/adr/003.md)

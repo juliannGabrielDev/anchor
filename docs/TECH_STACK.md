@@ -1,16 +1,15 @@
 # Technology decisions
 
-| Area | Choice | Verification |
+| Area | Choice | Status / verification |
 | --- | --- | --- |
-| Application | SvelteKit, Svelte 5, strict TypeScript, Tailwind v4 | Build with Cloudflare adapter |
-| Tooling | Bun workspaces, Biome, Svelte checks | Frozen install and root check |
-| Tests | Vitest and Playwright | Unit tests and bilingual browser flow |
-| Infrastructure | Workers, Wrangler, D1 | Isolated staging and measured usage |
-| Candidates | Drizzle, Better Auth and OAuth Provider | ADR-004 proof before adoption |
+| Application | SvelteKit, Svelte 5, strict TypeScript, Tailwind v4 | Implemented in `apps/anchor`; built with `@sveltejs/adapter-cloudflare` |
+| Tooling | Bun workspaces, Biome, `svelte-check` | Implemented; frozen install and `bun run check` pass locally and in CI |
+| Tests | Vitest and Playwright (Chromium) | Implemented; unit tests and bilingual E2E flow pass locally and in CI |
+| Worker smoke | Local Wrangler (`4.176.0`) / `workerd` | Implemented via `apps/anchor/scripts/worker-smoke.mjs` and `apps/anchor/wrangler.jsonc` |
+| Infrastructure | Cloudflare Workers, Wrangler, D1 | Approved target (ADR-003); no D1 database or staging deployment exists yet |
+| Candidates | Drizzle, Better Auth, OAuth Provider | Conditional (ADR-004); require staging proof before adoption |
 
-Record actual versions from the lockfile when implemented.
-
-### Observed local versions (`bun.lock`, `ANCHOR-INIT-001`)
+## Implemented versions (from `bun.lock` and manifests)
 
 - Bun `1.4.4` (workspace runtime)
 - `@sveltejs/kit` `2.70.4`
@@ -23,10 +22,20 @@ Record actual versions from the lockfile when implemented.
 - `svelte-check` `4.8.1`
 - `vitest` `3.2.7`
 - `@playwright/test` `1.66.1`
-- `wrangler` `4.176.0` (pinned direct devDependency for local Worker smoke testing)
+- `wrangler` `4.176.0` (pinned direct `devDependency` for local Worker smoke testing)
 
-### CI runtime pins (`.github/workflows/ci.yml`)
+## CI runtime pins (`.github/workflows/ci.yml`)
 
 - Runner: `ubuntu-latest`
 - Node.js: `22.24.0`
 - Bun: `1.4.4`
+- External GitHub Actions pinned to full commit SHAs:
+  - `actions/checkout@11d5960a326750d5838078e36cf38b85af677262` (`v4`)
+  - `actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020` (`v4`)
+  - `oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6` (`v2`)
+  - `actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02` (`v4`)
+
+## Known tooling constraints
+
+- **Biome `1.9.4` and `.svelte` files**: Biome panics on Svelte `$props()` syntax in `1.9.4`, so `biome.json` ignores `**/*.svelte`. Svelte files are checked by `svelte-check`.
+- **Windows/Node 26 `workerd` history**: Local `vite preview` previously failed on Windows/Node `v26.13.1` with `Error: spawn UNKNOWN` when Miniflare spawned `workerd`. `apps/anchor/playwright.config.ts` sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` for `vite preview` without altering the production adapter. After adding `compatibility_flags: ["nodejs_compat"]` and ephemeral port allocation in `wrangler.jsonc` / `worker-smoke.mjs`, `bun run test:worker` passed both locally (PR #2) and in Linux CI (`worker-smoke`).
