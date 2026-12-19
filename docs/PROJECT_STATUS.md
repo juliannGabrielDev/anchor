@@ -1,11 +1,11 @@
 # Project status
 
-Target milestone 0.1.0. Local workspace shell implemented for `ANCHOR-INIT-001` on branch `chore/anchor-init-001` and verified locally (all root checks passing; PR pending final review). Local Playwright smoke tests use `ANCHOR_DISABLE_PLATFORM_PROXY=1` due to a Windows/Node `v26.13.1` `workerd` `spawn UNKNOWN` limitation; Worker runtime verification under Cloudflare/Wrangler remains for CI/staging.
+Target milestone 0.1.0. `ANCHOR-INIT-001` is merged into `main` via PR #1 (`07eb2f0e6e917dc905ff616d0cc6259a4b199165`). `ANCHOR-OPS-001` is implemented locally on branch `chore/anchor-ops-001` and awaiting independent review and remote GitHub Actions verification. No passing CI run is claimed yet. Local Playwright smoke tests use `ANCHOR_DISABLE_PLATFORM_PROXY=1` because Windows `workerd` spawning fails with `Error: spawn UNKNOWN`; the Linux CI `worker-smoke` job verifies the actual Worker under Wrangler/workerd.
 
 | Task | State | Exit condition |
 | --- | --- | --- |
-| ANCHOR-INIT-001 | Pending final review | Local bilingual app and all root checks verified |
-| ANCHOR-OPS-001 | Planned | Pull request checks run in GitHub Actions |
+| ANCHOR-INIT-001 | Merged (`07eb2f0`) | PR #1 merged into `main`; local checks passed |
+| ANCHOR-OPS-001 | Pending review | Pull request checks run in GitHub Actions |
 | ANCHOR-DOCS-001 | Planned | Audit docs against actual commands and structure |
 
 After review, record the branch, PR, verified commit, check results and next task. Audit before tagging.

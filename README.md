@@ -23,9 +23,12 @@ bun run check
 bun run test
 bun run build
 bun run test:e2e
+bun run test:worker
 ```
 
 Playwright sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` when launching `vite preview` so local E2E smoke tests can run on environments where `workerd` cannot be spawned (e.g., restricted Windows/Node 26 setups). Standard builds still use `@sveltejs/adapter-cloudflare` unchanged.
+
+`bun run test:worker` starts the generated `.svelte-kit/cloudflare/_worker.js` bundle locally with pinned Wrangler (`wrangler.jsonc`, no cloud credentials or D1 bindings) and verifies HTTP 200 SSR responses for `/?lang=en` and `/?lang=es`. In CI (`.github/workflows/ci.yml`), this runs as a dedicated Linux `worker-smoke` job alongside `quality` and `e2e`.
 
 ## Documentation
 

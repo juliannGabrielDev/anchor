@@ -23,3 +23,10 @@ Record actual versions from the lockfile when implemented.
 - `svelte-check` `4.8.1`
 - `vitest` `3.2.7`
 - `@playwright/test` `1.66.1`
+- `wrangler` `4.176.0` (pinned direct devDependency for local Worker smoke testing)
+
+### CI runtime pins (`.github/workflows/ci.yml`)
+
+- Runner: `ubuntu-latest`
+- Node.js: `22.24.0`
+- Bun: `1.4.4`

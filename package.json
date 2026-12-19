@@ -8,7 +8,8 @@
     "check": "biome check . && bun run --cwd apps/anchor check",
     "format": "biome format --write .",
     "test": "bun run --cwd apps/anchor test",
-    "test:e2e": "bun run --cwd apps/anchor test:e2e"
+    "test:e2e": "bun run --cwd apps/anchor test:e2e",
+    "test:worker": "bun run --cwd apps/anchor test:worker"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4"
