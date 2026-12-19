@@ -12,6 +12,8 @@
     "test:worker": "bun run --cwd apps/anchor test:worker",
     "db:generate": "bun run --cwd apps/anchor db:generate",
     "db:migrate:local": "bun run --cwd apps/anchor db:migrate:local",
+    "db:migrate:staging": "bun run --cwd apps/anchor db:migrate:staging",
+    "deploy:staging": "bun run --cwd apps/anchor deploy:staging",
     "test:db": "bun run --cwd apps/anchor test:db"
   },
   "devDependencies": {

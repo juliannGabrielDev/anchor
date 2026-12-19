@@ -2,7 +2,7 @@
 
 Centralized identity and single sign-on for first-party applications.
 
-**v0.1.0 Foundations prerelease published** · `v0.2.0` Core Infrastructure in progress (`ANCHOR-DB-001`) · License pending
+**v0.1.0 Foundations prerelease published** · `v0.2.0` Core Infrastructure in progress (`ANCHOR-DB-001` merged; `ANCHOR-DB-002` local isolation ready for review) · License pending
 
 ## Prerequisites
 
@@ -10,7 +10,7 @@ Centralized identity and single sign-on for first-party applications.
 - Node.js `22.24.0` (used in CI alongside Bun; runs Wrangler `4.176.0` and the Worker scripts)
 - Git
 
-No cloud credentials, Cloudflare account, login, or remote database are required for local development, migrations, or tests.
+No cloud credentials, Cloudflare account, login, or remote database are required for local development, builds, migrations, or tests.
 
 ## Getting started
 
@@ -26,14 +26,27 @@ Read [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](docs/PROJECT_STATUS.md), and [D
 ## Workspace layout
 
 - `apps/anchor` — SvelteKit 3, Svelte 5, strict TypeScript, Tailwind v4, and `@sveltejs/adapter-cloudflare` bilingual preview shell.
-- `apps/anchor/cloudflare.config.ts` — Application runtime configuration for SvelteKit 3 / `@sveltejs/adapter-cloudflare` (includes synthetic local D1 binding `DB`).
-- `apps/anchor/wrangler.jsonc` — CLI-only configuration for local D1 migrations (`wrangler d1 migrations apply --local`); shares the same synthetic database name and ID as `cloudflare.config.ts`.
+- `apps/anchor/scripts/db-env.mjs` — Shared fail-closed environment resolver and Wrangler config builder (`development` default, `test`, explicit `staging`; `production` reserved and blocked).
+- `apps/anchor/cloudflare.config.ts` — Application runtime configuration for SvelteKit 3 / `@sveltejs/adapter-cloudflare` (resolves via `ANCHOR_ENV`, defaulting safely to local `DB`).
+- `apps/anchor/wrangler.jsonc` — CLI-only configuration for local D1 migrations (`wrangler d1 migrations apply --local --persist-to .cloudflare/state`).
+- `apps/anchor/scripts/staging.mjs` — Manual fail-closed staging migration and deploy runner (`migrate` / `deploy` only; no pass-through flags).
 - `apps/anchor/drizzle.config.ts` — Drizzle Kit configuration (SQLite dialect, schema at `src/lib/server/db/schema.ts`, migrations at `apps/anchor/drizzle`).
 - `apps/anchor/src/lib/server/db/` — Server-only Drizzle D1 schema and client factory (`createDb`, `getDb` reading `env.DB` from `cloudflare:workers`).
 - `apps/anchor/scripts/worker-smoke.mjs` — Starts the built Worker under SvelteKit 3 `vite preview` (`@cloudflare/vite-plugin` / `workerd`) and verifies SSR locale responses and `404` internal path protection.
 - `apps/anchor/scripts/db-integration.mjs` — Runs an isolated local D1 migration and real `workerd` Drizzle persistence/restart integration test using `apps/anchor/tests/db/probe-worker.ts`.
 - `.github/workflows/ci.yml` — Linux CI workflow with SHA-pinned external Actions.
-- `.env.example` — Placeholder-only environment template. Never commit real credentials or local state.
+- `.env.example` — Placeholder-only environment template. Never commit real credentials, account IDs, database UUIDs, or local state.
+
+## Environments
+
+`ANCHOR_ENV` defaults safely to `development` when unset or empty. Vite's `NODE_ENV=production` / build mode `production` never selects Anchor's remote production environment.
+
+| Environment | `ANCHOR_ENV` | Worker | D1 database | Status |
+| --- | --- | --- | --- | --- |
+| Development | unset / `development` | `anchor-local-smoke` | `anchor-local-db` (synthetic UUID, `.cloudflare/state`) | Active safe default |
+| Test | `test` | `anchor-db-integration-fixture` | Isolated temp dir per run (`os.tmpdir()`) | Active in `bun run test:db` |
+| Staging | `staging` | `anchor-staging` | `anchor-staging-db` (real UUID via `ANCHOR_STAGING_D1_DATABASE_ID`) | Guarded; provisioning pending review |
+| Production | `production` | `anchor-production` | `anchor-production-db` | **Reserved and blocked** (not provisioned) |
 
 ## Local verification commands
 
@@ -50,13 +63,24 @@ bun run test:db
 git diff --check
 ```
 
-Database workflow commands (local-only; never touch remote resources):
+Database and staging workflow commands:
 
 ```sh
 bun run db:generate       # Generate versioned SQL migrations from apps/anchor/src/lib/server/db/schema.ts
 bun run db:migrate:local  # Apply pending migrations to shared local D1 state (.cloudflare/state)
 bun run test:db           # Apply migrations twice and verify Drizzle CRUD + restart persistence in isolated workerd state
+bun run db:migrate:staging  # Manual remote migration (requires ANCHOR_ENV=staging + real ANCHOR_STAGING_D1_DATABASE_ID)
+bun run deploy:staging      # Manual build + Worker config verification + remote deploy to anchor-staging
 ```
+
+### Manual staging migration and deployment workflow
+
+1. Authenticate outside Git (`wrangler login` or authorized local Cloudflare session) and verify the intended account.
+2. Export `ANCHOR_ENV=staging`, `CLOUDFLARE_ACCOUNT_ID=<32-char-hex-account-id>`, and `ANCHOR_STAGING_D1_DATABASE_ID=<staging-uuid>` only in your local session (never commit real IDs or tokens; see `.env.example`). Both `db:migrate:staging` and `deploy:staging` fail closed without explicit `ANCHOR_ENV=staging` and perform a read-only `wrangler d1 list --json` check against that account to confirm the UUID belongs to `anchor-staging-db` before migrating or deploying.
+3. Review generated SQL in `apps/anchor/drizzle/` and verify it locally with `bun run db:migrate:local` and `bun run test:db`.
+4. Run `bun run db:migrate:staging` explicitly (no auto-migrate on startup, no `drizzle-kit push`, no CI auto-deploy).
+5. Run `bun run deploy:staging`, which rebuilds with `ANCHOR_ENV=staging`, verifies `worker.config.json` matches the validated staging Worker name and D1 ID, and deploys to the provisional `workers.dev` URL.
+6. Production commands are intentionally **not implemented** and `ANCHOR_ENV=production` fails closed. Destructive migrations require separate maintainer approval, a pre-migration restore point/backup plan, verified restoration steps, and coordinated Worker rollback planning (rolling back Worker code does not roll back D1 schema/data).
 
 - `bun run check` runs Biome on supported JS/TS/JSON/CSS files (`**/*.svelte` excluded) and `svelte-check` on Svelte and TypeScript files.
 - `bun run test:e2e` runs Playwright Chromium against a fresh `vite preview` server (`reuseExistingServer: false`). It sets `ANCHOR_DISABLE_PLATFORM_PROXY=1` for local Windows compatibility where `workerd` spawning previously failed; production builds keep `@sveltejs/adapter-cloudflare` unchanged.

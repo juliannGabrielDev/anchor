@@ -1,6 +1,6 @@
 # Project status
 
-`v0.1.0` Foundations prerelease is published (`8e4a0b84578e71673b5e88ab6d9645034c9bfef6`, tag `v0.1.0`, PR #6). `v0.2.0` Core Infrastructure is in progress with `ANCHOR-DB-001` implemented locally and pending independent review. No authentication, OIDC implementation, production identity schema, staging deployment, or license exists yet.
+`v0.1.0` Foundations prerelease is published (`8e4a0b84578e71673b5e88ab6d9645034c9bfef6`, tag `v0.1.0`, PR #6). `v0.2.0` Core Infrastructure is in progress: `ANCHOR-DB-001` is merged (PR #7, `a910464`, CI `50544549251`), and `ANCHOR-DB-002` local environment isolation is implemented on `feat/anchor-db-002` pending independent review before remote staging provisioning. No authentication, OIDC implementation, production identity schema, production resources, or license exists yet.
 
 ## v0.1.0 — Foundations (published)
 
@@ -17,7 +17,8 @@
 
 | Task | State | Verified evidence |
 | --- | --- | --- |
-| ANCHOR-DB-001 | Implemented on `feat/anchor-db-001`, pending review | Local Drizzle `0.45.4` / `drizzle-kit` `0.31.11` migration (`0000_redundant_titanium_man.sql`), idempotent apply twice, and real `workerd` D1 CRUD + restart persistence verified locally via `bun run test:db`. Remote/staging D1 and production identity schema remain pending. |
+| ANCHOR-DB-001 | Completed (PR #7, `a910464`) | Merged at `a910464d9809d990a02739314e3a7c5fbb94d9b5`; `main` CI [`50544549251`](https://github.com/juliannGabrielDev/anchor/actions/runs/50544549251) succeeded (Quality, Chromium E2E, Worker Smoke, local D1 integration) |
+| ANCHOR-DB-002 | Staging validated on `feat/anchor-db-002`, pending PR/merge | Fail-closed environment isolation (`db-env.mjs`, `staging.mjs`, `db-env.test.ts`), `anchor-staging` deployed twice (`647d45bf` → `591f5614`) to a provisional `workers.dev` staging URL, `anchor-staging-db` migrated twice (2nd run no-op), synthetic probe persisted across redeploy and cleaned up. |
 
 ## Current notes & limitations
 

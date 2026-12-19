@@ -1,13 +1,17 @@
+import { resolveEnvironment } from './scripts/db-env.mjs';
+
+const target = resolveEnvironment(process.env.ANCHOR_ENV, process.env);
+
 export default {
   worker: {
-    name: 'anchor-local-smoke',
-    compatibilityDate: '2026-01-01',
-    compatibilityFlags: ['nodejs_compat'],
+    name: target.workerName,
+    compatibilityDate: target.compatibilityDate,
+    compatibilityFlags: target.compatibilityFlags,
     env: {
-      DB: {
+      [target.binding]: {
         type: 'd1',
-        name: 'anchor-local-db',
-        id: '00000000-0000-4000-8000-000000000000',
+        name: target.dbName,
+        id: target.dbId,
       },
     },
   },
