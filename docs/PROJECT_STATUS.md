@@ -1,11 +1,25 @@
 # Project status
 
-Target milestone 0.1.0. `ANCHOR-INIT-001` is merged into `main` via PR #1 (`07eb2f0e6e917dc905ff616d0cc6259a4b199165`). `ANCHOR-OPS-001` is implemented locally on branch `chore/anchor-ops-001` and awaiting independent review and remote GitHub Actions verification. No passing CI run is claimed yet. Local Playwright smoke tests use `ANCHOR_DISABLE_PLATFORM_PROXY=1` because Windows `workerd` spawning fails with `Error: spawn UNKNOWN`; the Linux CI `worker-smoke` job verifies the actual Worker under Wrangler/workerd.
+Target milestone `0.1.0` (unreleased). The bilingual workspace shell (`ANCHOR-INIT-001`) and Linux CI workflow (`ANCHOR-OPS-001`) are merged into `main` with passing CI on both PR #2 and `main`. No authentication, OIDC implementation, D1 schema, staging deployment, license, or release exists yet.
 
-| Task | State | Exit condition |
+| Task | State | Evidence / exit condition |
 | --- | --- | --- |
-| ANCHOR-INIT-001 | Merged (`07eb2f0`) | PR #1 merged into `main`; local checks passed |
-| ANCHOR-OPS-001 | Pending review | Pull request checks run in GitHub Actions |
-| ANCHOR-DOCS-001 | Planned | Audit docs against actual commands and structure |
+| ANCHOR-INIT-001 | Merged (`07eb2f0`) | PR #1 merged at `07eb2f0e6e917dc905ff616d0cc6259a4b199165` |
+| ANCHOR-OPS-001 | Merged (`3bcb779`) | PR #2 (head `a133e20b8ae242901535e41e78118cdb5401c193`) merged at `3bcb77905f5f47738863c9cdae4a62fbe8918ebb`; PR CI run `50431465057` and `main` CI run `50431942924` succeeded |
+| ANCHOR-DOCS-001 | Implemented, pending review | Reconciled foundation docs against actual commands, versions, and CI evidence |
+| 0.1.0 release audit | Pending | Audit docs, threat model, dependencies, license decision, and rollback notes before tagging |
 
-After review, record the branch, PR, verified commit, check results and next task. Audit before tagging.
+## Observed CI evidence
+
+- **PR #2 CI run**: https://github.com/juliannGabrielDev/anchor/actions/runs/50431465057 (head `a133e20b8ae242901535e41e78118cdb5401c193`) — `Quality (check, test, build)`, `Chromium E2E`, and `Worker Smoke (Wrangler)` succeeded (`svelte-check`: 0 errors/0 warnings, Vitest: 2 files / 14 passed, Playwright Chromium: 4 passed, Wrangler SSR smoke: HTTP 200 with expected `lang` and copy for `/?lang=en` and `/?lang=es`).
+- **`main` CI run**: https://github.com/juliannGabrielDev/anchor/actions/runs/50431942924 (merge `3bcb77905f5f47738863c9cdae4a62fbe8918ebb`) — all three jobs succeeded with the same counts (`2` test files / `14` Vitest tests, `4` Chromium E2E tests, `/?lang=en` and `/?lang=es` SSR smoke checks passing).
+- **PR #2 artifact metadata**: `playwright-diagnostics` (ID `17285899650`, 7-day retention). Archive contents have not been manually inspected.
+
+## Current risks, mitigations, and unknowns
+
+- **Local Windows `workerd` compatibility**: Earlier local runs on Windows/Node `v26.13.1` failed to spawn `workerd` (`Error: spawn UNKNOWN`). `playwright.config.ts` keeps `ANCHOR_DISABLE_PLATFORM_PROXY=1` on `vite preview` for local E2E reliability. The separate `worker-smoke` job runs the real built Worker without that override on Linux CI, and PR #2 also reported a passing local `bun run test:worker` run after adding `compatibility_flags: ["nodejs_compat"]` and ephemeral port allocation.
+- **Biome `1.9.4` Svelte limitation**: `**/*.svelte` files are excluded from Biome to avoid its `$props()` panic and are checked by `svelte-check`.
+- **Blocked postinstall**: Bun blocks `@biomejs/biome@1.9.4`'s postinstall script by default; Biome runs cleanly without trusting it.
+- **CI deprecation warning**: `actions/setup-node` on Node `22.24.0` emits a non-blocking `[DEP0040]` `punycode` warning.
+- **Branch protection & license**: Repository branch-protection rules and open-source licensing remain unverified/pending.
+- **Browser coverage**: Playwright E2E currently runs on Chromium only.
