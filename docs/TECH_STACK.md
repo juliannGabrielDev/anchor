@@ -5,24 +5,26 @@
 | Application | SvelteKit, Svelte 5, strict TypeScript, Tailwind v4 | Implemented in `apps/anchor`; built with `@sveltejs/adapter-cloudflare` |
 | Tooling | Bun workspaces, Biome, `svelte-check` | Implemented; frozen install and `bun run check` pass locally and in CI |
 | Tests | Vitest and Playwright (Chromium) | Implemented; unit tests and bilingual E2E flow pass locally and in CI |
-| Worker smoke | Local Wrangler (`4.176.0`) / `workerd` | Implemented via `apps/anchor/scripts/worker-smoke.mjs` and `apps/anchor/wrangler.jsonc` |
+| Worker smoke | Cloudflare `vite preview` (`@cloudflare/vite-plugin` / `workerd`) | Implemented via `apps/anchor/scripts/worker-smoke.mjs` and `apps/anchor/cloudflare.config.ts` |
 | Infrastructure | Cloudflare Workers, Wrangler, D1 | Approved target (ADR-003); no D1 database or staging deployment exists yet |
 | Candidates | Drizzle, Better Auth, OAuth Provider | Conditional (ADR-004); require staging proof before adoption |
 
 ## Implemented versions (from `bun.lock` and manifests)
 
 - Bun `1.4.4` (workspace runtime)
-- `@sveltejs/kit` `2.70.4`
+- `@sveltejs/kit` `3.5.3`
 - `svelte` `5.61.1`
-- `@sveltejs/adapter-cloudflare` `5.1.0`
+- `@sveltejs/adapter-cloudflare` `10.0.1`
+- `@sveltejs/ts-content-mapper` `0.2.1`
+- `@sveltejs/vite-plugin-svelte` `7.3.3`
 - `tailwindcss` / `@tailwindcss/vite` `4.3.5`
-- `typescript` `5.9.3`
-- `vite` `6.4.6`
+- `typescript` `7.1.2`
+- `vite` `8.4.4`
 - `@biomejs/biome` `1.9.4`
 - `svelte-check` `4.8.1`
-- `vitest` `3.2.7`
+- `vitest` `5.1.2`
 - `@playwright/test` `1.66.1`
-- `wrangler` `4.176.0` (pinned direct `devDependency` for local Worker smoke testing)
+- `wrangler` `4.176.0` (pinned direct `devDependency`)
 
 ## CI runtime pins (`.github/workflows/ci.yml`)
 

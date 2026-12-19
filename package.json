@@ -12,6 +12,6 @@
     "test:worker": "bun run --cwd apps/anchor test:worker"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4"
+    "@biomejs/biome": "1.9.4"
   }
 }

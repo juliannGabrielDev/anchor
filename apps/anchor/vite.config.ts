@@ -1,9 +1,20 @@
+import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 
+const cloudflareAdapter = adapter();
+
 export default defineConfig({
-  plugins: [tailwindcss(), sveltekit()],
+  plugins: [
+    tailwindcss(),
+    sveltekit({
+      adapter:
+        process.env.ANCHOR_DISABLE_PLATFORM_PROXY === '1'
+          ? { ...cloudflareAdapter, emulate: undefined }
+          : cloudflareAdapter,
+    }),
+  ],
   test: {
     include: ['src/**/*.{test,spec}.{js,ts}'],
     environment: 'node',

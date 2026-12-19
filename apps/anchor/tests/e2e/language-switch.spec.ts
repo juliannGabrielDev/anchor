@@ -40,7 +40,7 @@ test.describe('language switch', () => {
   test('persists selected language across navigation to / without lang param via cookie', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
 
     await page.locator('[data-locale-option="es"]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');

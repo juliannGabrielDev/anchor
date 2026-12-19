@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/i18n": "./src/lib/i18n/index.ts",
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -15,18 +19,19 @@
     "test:worker": "node ./scripts/worker-smoke.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.1",
-    "@sveltejs/adapter-cloudflare": "^5.1.0",
-    "@sveltejs/kit": "^2.17.3",
-    "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "@tailwindcss/vite": "^4.0.9",
-    "@types/node": "^22.13.5",
-    "svelte": "^5.20.4",
-    "svelte-check": "^4.1.4",
-    "tailwindcss": "^4.0.9",
-    "typescript": "^5.7.3",
-    "vite": "^6.2.0",
-    "vitest": "^3.0.7",
+    "@playwright/test": "1.66.1",
+    "@sveltejs/adapter-cloudflare": "10.0.1",
+    "@sveltejs/kit": "3.5.3",
+    "@sveltejs/ts-content-mapper": "0.2.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "22.13.5",
+    "svelte": "5.61.1",
+    "svelte-check": "4.8.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2",
     "wrangler": "4.176.0"
   }
 }

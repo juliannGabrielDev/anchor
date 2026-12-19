@@ -7,8 +7,8 @@ Target milestone `0.1.0` (unreleased). The bilingual workspace shell (`ANCHOR-IN
 | ANCHOR-INIT-001 | Merged (`07eb2f0`) | PR #1 merged at `07eb2f0e6e917dc905ff616d0cc6259a4b199165` |
 | ANCHOR-OPS-001 | Merged (`3bcb779`) | PR #2 (head `a133e20b8ae242901535e41e78118cdb5401c193`) merged at `3bcb77905f5f47738863c9cdae4a62fbe8918ebb`; PR CI run `50431465057` and `main` CI run `50431942924` succeeded |
 | ANCHOR-DOCS-001 | Merged (`6580c89`) | PR #3 (head `55a9f1f14769b08336936d9bf928a56506fd2242`) merged at `6580c899609af8b58ef7630e3dc739acf13c2057`; PR CI run `50433375943` and `main` CI run `50433500645` succeeded |
-| ANCHOR-SEC-001 | Implemented, pending review | Foundation security and release-readiness audit on `chore/anchor-sec-001` ([audit report](audits/ANCHOR-SEC-001.md)); `bun audit` surfaced 12 findings (11 unique GHSAs); follow-up proposed in [ANCHOR-SEC-002](tasks/ANCHOR-SEC-002.md) |
-| ANCHOR-SEC-002 | Proposed | Compatible dependency remediation for advisories recorded in `ANCHOR-SEC-001` |
+| ANCHOR-SEC-001 | Merged (`0b2c3f0`) | PR #4 merged at `0b2c3f0`; foundation security and release-readiness audit ([audit report](audits/ANCHOR-SEC-001.md)) |
+| ANCHOR-SEC-002 | Implemented, pending review | Migrated to SvelteKit `3.5.3`, `@sveltejs/adapter-cloudflare` `10.0.1`, `vite` `8.4.4`, `typescript` `7.1.2`, and `vitest` `5.1.2` with exact pins ([ADR-005](adr/005.md)); `bun audit` reports **0 vulnerabilities** (down from 12); internal Worker asset exposure verified (`404`, no leak) |
 | 0.1.0 release audit | Pending independent review | Stop for Dante's review and maintainer decision on license (pending; not open-source licensed), dependency remediation, and release |
 
 ## Observed CI evidence

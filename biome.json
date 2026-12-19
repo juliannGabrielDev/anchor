@@ -10,6 +10,7 @@
     "ignore": [
       "node_modules",
       "apps/anchor/.svelte-kit",
+      "apps/anchor/.cloudflare",
       "apps/anchor/build",
       "apps/anchor/dist",
       "apps/anchor/playwright-report",
