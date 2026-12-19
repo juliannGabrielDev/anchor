@@ -6,8 +6,10 @@ Target milestone `0.1.0` (unreleased). The bilingual workspace shell (`ANCHOR-IN
 | --- | --- | --- |
 | ANCHOR-INIT-001 | Merged (`07eb2f0`) | PR #1 merged at `07eb2f0e6e917dc905ff616d0cc6259a4b199165` |
 | ANCHOR-OPS-001 | Merged (`3bcb779`) | PR #2 (head `a133e20b8ae242901535e41e78118cdb5401c193`) merged at `3bcb77905f5f47738863c9cdae4a62fbe8918ebb`; PR CI run `50431465057` and `main` CI run `50431942924` succeeded |
-| ANCHOR-DOCS-001 | Implemented, pending review | Reconciled foundation docs against actual commands, versions, and CI evidence |
-| 0.1.0 release audit | Pending | Audit docs, threat model, dependencies, license decision, and rollback notes before tagging |
+| ANCHOR-DOCS-001 | Merged (`6580c89`) | PR #3 (head `55a9f1f14769b08336936d9bf928a56506fd2242`) merged at `6580c899609af8b58ef7630e3dc739acf13c2057`; PR CI run `50433375943` and `main` CI run `50433500645` succeeded |
+| ANCHOR-SEC-001 | Implemented, pending review | Foundation security and release-readiness audit on `chore/anchor-sec-001` ([audit report](audits/ANCHOR-SEC-001.md)); `bun audit` surfaced 12 findings (11 unique GHSAs); follow-up proposed in [ANCHOR-SEC-002](tasks/ANCHOR-SEC-002.md) |
+| ANCHOR-SEC-002 | Proposed | Compatible dependency remediation for advisories recorded in `ANCHOR-SEC-001` |
+| 0.1.0 release audit | Pending independent review | Stop for Dante's review and maintainer decision on license (pending; not open-source licensed), dependency remediation, and release |
 
 ## Observed CI evidence
 
