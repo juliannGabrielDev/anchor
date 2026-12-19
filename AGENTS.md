@@ -8,3 +8,6 @@ Read docs/PROJECT_STATUS.md, docs/PROJECT_CONTEXT.md, docs/DEVELOPMENT_STANDARDS
 - Respect the public repository boundary in docs/SECURITY.md. Never publish private notes, credentials or local state.
 - Record changed behavior and verification in the relevant docs. Distinguish planned work from observed results. Leave merge and release status to the reviewer.
 - Report failures, skipped checks and remaining risks. Stop for independent review before committing, pushing, deploying or creating a release.
+- Root verification commands: `bun install --frozen-lockfile`, `bun run check`, `bun run test`, `bun run build`, `bun run test:e2e`.
+- Biome 1.9.4 checks supported JS/TS/JSON/CSS files; `*.svelte` files are excluded from Biome (to avoid its Svelte `$props()` panic) and verified by `svelte-check`.
+- Playwright uses `ANCHOR_DISABLE_PLATFORM_PROXY=1` to bypass `workerd` emulation during local smoke tests; keep production adapter behavior intact.

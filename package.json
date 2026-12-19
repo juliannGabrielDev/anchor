@@ -1,0 +1,16 @@
+{
+  "name": "anchor-workspace",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "bun run --cwd apps/anchor dev",
+    "build": "bun run --cwd apps/anchor build",
+    "check": "biome check . && bun run --cwd apps/anchor check",
+    "format": "biome format --write .",
+    "test": "bun run --cwd apps/anchor test",
+    "test:e2e": "bun run --cwd apps/anchor test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4"
+  }
+}
