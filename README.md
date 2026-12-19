@@ -2,7 +2,7 @@
 
 Centralized identity and single sign-on for first-party applications.
 
-**Foundation milestone 0.1.0 (unreleased)** · Bilingual shell & CI verified · No auth, D1, staging, license, or release yet
+**v0.1.0 Foundations prerelease (prepared; not yet tagged or published)** · All 5 foundation tasks merged & CI green · License pending
 
 ## Prerequisites
 
