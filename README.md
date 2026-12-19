@@ -2,7 +2,7 @@
 
 Centralized identity and single sign-on for first-party applications.
 
-**v0.1.0 Foundations prerelease published** · `v0.2.0` Core Infrastructure in progress (`ANCHOR-DB-001` merged; `ANCHOR-DB-002` local isolation ready for review) · License pending
+**v0.2.0 Core Infrastructure prerelease prepared (pending review; not yet tagged or published)** · `v0.1.0` published · License pending
 
 ## Prerequisites
 
@@ -45,7 +45,7 @@ Read [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](docs/PROJECT_STATUS.md), and [D
 | --- | --- | --- | --- | --- |
 | Development | unset / `development` | `anchor-local-smoke` | `anchor-local-db` (synthetic UUID, `.cloudflare/state`) | Active safe default |
 | Test | `test` | `anchor-db-integration-fixture` | Isolated temp dir per run (`os.tmpdir()`) | Active in `bun run test:db` |
-| Staging | `staging` | `anchor-staging` | `anchor-staging-db` (real UUID via `ANCHOR_STAGING_D1_DATABASE_ID`) | Guarded; provisioning pending review |
+| Staging | `staging` | `anchor-staging` | `anchor-staging-db` (real UUID via `ANCHOR_STAGING_D1_DATABASE_ID`) | Provisioned & validated (PR #8) |
 | Production | `production` | `anchor-production` | `anchor-production-db` | **Reserved and blocked** (not provisioned) |
 
 ## Local verification commands
