@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+- Staging-only Worker admission gate (`apps/anchor/scripts/staging-gate.mjs`) using built-in Web Crypto APIs and native constant-time comparison (`crypto.subtle.timingSafeEqual` on Workers / `node:crypto` under Node; Basic Auth with `ANCHOR_STAGING_BASIC_PASSWORD` + dedicated `X-Anchor-Staging-Token` with `ANCHOR_STAGING_SERVICE_TOKEN`, fail-closed `503` on missing/invalid secrets, `Cache-Control: private, no-store` on all responses) (`ANCHOR-SEC-004`).
+- Unit tests (`apps/anchor/src/staging-gate.test.ts`), real `workerd` built-artifact integration smoke (`apps/anchor/scripts/staging-gate-smoke.mjs`, `bun run test:staging-gate`, wired into `.github/workflows/ci.yml`), and `assertStagingWranglerConfig` guard in `apps/anchor/scripts/db-env.mjs` (`ANCHOR-SEC-004`).
+- `docs/adr/006.md` (`ADR-006 | Staging Admission Gate and Exposure Policy`, verified live on `anchor-staging` version `f866eaba` with Preview URLs disabled) (`ANCHOR-SEC-004`).
+
+### Changed
+- Updated `apps/anchor/scripts/staging.mjs` to wrap the built SvelteKit 3 entrypoint via a generated `staging-entry.mjs`, set `assets.run_worker_first: true` and `preview_urls: false` explicitly, and verify the final Wrangler config before deploying (`ANCHOR-SEC-004`).
+- Expanded `docs/SECURITY.md` and `docs/THREAT_MODEL.md` with staging admission gate credential handling, incident rollback / deployment suspension rules, and shared-secret limitations; reconciled `README.md`, `docs/PROJECT_STATUS.md`, `docs/TECH_STACK.md`, and `docs/adr/003.md` for published `v0.2.0` (`ae9b154`, PR #9, CI `50555981442`) (`ANCHOR-SEC-004`).
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

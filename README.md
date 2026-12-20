@@ -2,7 +2,7 @@
 
 Centralized identity and single sign-on for first-party applications.
 
-**v0.2.0 Core Infrastructure prerelease prepared (pending review; not yet tagged or published)** · `v0.1.0` published · License pending
+**v0.2.0 Core Infrastructure prerelease published (`ae9b154`, PR #9, CI `50555981442`)** · `v0.3.0` (`ANCHOR-SEC-004`) in progress · License pending
 
 ## Prerequisites
 
@@ -79,7 +79,7 @@ bun run deploy:staging      # Manual build + Worker config verification + remote
 2. Export `ANCHOR_ENV=staging`, `CLOUDFLARE_ACCOUNT_ID=<32-char-hex-account-id>`, and `ANCHOR_STAGING_D1_DATABASE_ID=<staging-uuid>` only in your local session (never commit real IDs or tokens; see `.env.example`). Both `db:migrate:staging` and `deploy:staging` fail closed without explicit `ANCHOR_ENV=staging` and perform a read-only `wrangler d1 list --json` check against that account to confirm the UUID belongs to `anchor-staging-db` before migrating or deploying.
 3. Review generated SQL in `apps/anchor/drizzle/` and verify it locally with `bun run db:migrate:local` and `bun run test:db`.
 4. Run `bun run db:migrate:staging` explicitly (no auto-migrate on startup, no `drizzle-kit push`, no CI auto-deploy).
-5. Run `bun run deploy:staging`, which rebuilds with `ANCHOR_ENV=staging`, verifies `worker.config.json` matches the validated staging Worker name and D1 ID, and deploys to the provisional `workers.dev` URL.
+5. Run `bun run deploy:staging`, which rebuilds with `ANCHOR_ENV=staging`, verifies `worker.config.json` matches the validated staging Worker name and D1 ID, wraps the built Worker with the staging-only admission gate (`staging-gate.mjs`), enforces `assets.run_worker_first: true` and `preview_urls: false`, and deploys to the provisional `workers.dev` URL. Re-verify gate enforcement, secret bindings, and Preview URL settings after every authorized deployment ([ADR-006](docs/adr/006.md)). Note that `workers_dev: true` on future deploys may re-enable the route.
 6. Production commands are intentionally **not implemented** and `ANCHOR_ENV=production` fails closed. Destructive migrations require separate maintainer approval, a pre-migration restore point/backup plan, verified restoration steps, and coordinated Worker rollback planning (rolling back Worker code does not roll back D1 schema/data).
 
 - `bun run check` runs Biome on supported JS/TS/JSON/CSS files (`**/*.svelte` excluded) and `svelte-check` on Svelte and TypeScript files.
@@ -117,3 +117,5 @@ bun run deploy:staging      # Manual build + Worker config verification + remote
 - [ADR-002 | Workspace layout](docs/adr/002.md)
 - [ADR-003 | Cloudflare infrastructure](docs/adr/003.md)
 - [ADR-004 | Identity and persistence validation](docs/adr/004.md)
+- [ADR-005 | SvelteKit 3 and exact version pinning](docs/adr/005.md)
+- [ADR-006 | Staging Admission Gate and Exposure Policy](docs/adr/006.md)

@@ -224,8 +224,10 @@ export function assertRemoteD1MatchesTarget(d1List, target) {
  * @param {{
  *   main?: string;
  *   assetsDirectory?: string;
+ *   runWorkerFirst?: boolean;
  *   migrationsDir?: string;
  *   workersDev?: boolean;
+ *   previewUrls?: boolean;
  * }} [options]
  */
 export function buildWranglerConfig(target, options = {}) {
@@ -253,17 +255,86 @@ export function buildWranglerConfig(target, options = {}) {
   }
 
   if (options.assetsDirectory) {
-    config.assets = {
+    /** @type {Record<string, unknown>} */
+    const assetsConfig = {
       binding: 'ASSETS',
       directory: options.assetsDirectory,
     };
+    if (typeof options.runWorkerFirst === 'boolean') {
+      assetsConfig.run_worker_first = options.runWorkerFirst;
+    }
+    config.assets = assetsConfig;
   }
 
   if (options.workersDev === true) {
     config.workers_dev = true;
   }
 
+  if (typeof options.previewUrls === 'boolean') {
+    config.preview_urls = options.previewUrls;
+  }
+
   return config;
+}
+
+/**
+ * Verifies the final staging Wrangler deploy configuration enforces the
+ * admission gate entrypoint, `assets.run_worker_first: true`, and `preview_urls: false`.
+ *
+ * @param {unknown} wranglerConfig
+ * @param {ResolvedTarget} target
+ * @param {string} expectedEntrypoint
+ */
+export function assertStagingWranglerConfig(wranglerConfig, target, expectedEntrypoint) {
+  if (!wranglerConfig || typeof wranglerConfig !== 'object') {
+    throw new Error('Staging Wrangler config is missing or invalid.');
+  }
+
+  const cfg = /** @type {Record<string, unknown>} */ (wranglerConfig);
+  if (cfg.name !== target.workerName) {
+    throw new Error(
+      `Staging Wrangler Worker name mismatch: expected "${target.workerName}", received "${String(cfg.name)}".`,
+    );
+  }
+
+  if (typeof cfg.main !== 'string' || !expectedEntrypoint || cfg.main !== expectedEntrypoint) {
+    throw new Error(
+      'Staging Wrangler config must use the guarded staging gate wrapper entrypoint.',
+    );
+  }
+
+  if (cfg.main.replaceAll('\\', '/').endsWith('/bundle/index.js')) {
+    throw new Error(
+      'Staging Wrangler config cannot deploy the unprotected adapter bundle/index.js directly.',
+    );
+  }
+
+  if (cfg.preview_urls !== false) {
+    throw new Error('Staging Wrangler config must explicitly set preview_urls: false.');
+  }
+
+  const assets = cfg.assets;
+  if (!assets || typeof assets !== 'object') {
+    throw new Error('Staging Wrangler config is missing the assets configuration.');
+  }
+  const assetsCfg = /** @type {Record<string, unknown>} */ (assets);
+  if (assetsCfg.binding !== 'ASSETS' || assetsCfg.run_worker_first !== true) {
+    throw new Error('Staging Wrangler config must set assets.run_worker_first: true.');
+  }
+
+  const d1Databases = cfg.d1_databases;
+  if (!Array.isArray(d1Databases) || d1Databases.length !== 1) {
+    throw new Error('Staging Wrangler config must define exactly one D1 binding.');
+  }
+  const db = /** @type {Record<string, unknown>} */ (d1Databases[0]);
+  if (
+    db.binding !== target.binding ||
+    db.database_name !== target.dbName ||
+    typeof db.database_id !== 'string' ||
+    db.database_id.toLowerCase() !== target.dbId.toLowerCase()
+  ) {
+    throw new Error('Staging Wrangler D1 binding does not match the validated staging target.');
+  }
 }
 
 /**

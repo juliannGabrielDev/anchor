@@ -7,6 +7,7 @@ import {
   STAGING_DB_NAME,
   STAGING_WORKER_NAME,
   assertRemoteD1MatchesTarget,
+  assertStagingWranglerConfig,
   assertWorkerConfigMatchesTarget,
   buildWranglerConfig,
   resolveEnvironment,
@@ -99,11 +100,21 @@ describe('database environment isolation and guards', () => {
     expect(target.dbId).toBe(VALID_STAGING_UUID);
 
     const wrangler = buildWranglerConfig(target, {
+      main: '/tmp/staging-entry.mjs',
+      assetsDirectory: '/tmp/assets',
+      runWorkerFirst: true,
       migrationsDir: './drizzle',
       workersDev: true,
+      previewUrls: false,
     });
     expect(wrangler.name).toBe(STAGING_WORKER_NAME);
     expect(wrangler.workers_dev).toBe(true);
+    expect(wrangler.preview_urls).toBe(false);
+    expect(wrangler.assets).toEqual({
+      binding: 'ASSETS',
+      directory: '/tmp/assets',
+      run_worker_first: true,
+    });
     expect(wrangler.d1_databases).toEqual([
       {
         binding: 'DB',
@@ -112,6 +123,37 @@ describe('database environment isolation and guards', () => {
         migrations_dir: './drizzle',
       },
     ]);
+
+    expect(() =>
+      assertStagingWranglerConfig(wrangler, target, '/tmp/staging-entry.mjs'),
+    ).not.toThrow();
+    expect(() =>
+      assertStagingWranglerConfig(
+        { ...wrangler, preview_urls: true },
+        target,
+        '/tmp/staging-entry.mjs',
+      ),
+    ).toThrow(/preview_urls: false/);
+    expect(() =>
+      assertStagingWranglerConfig(
+        { ...wrangler, assets: { binding: 'ASSETS', directory: '/tmp/assets' } },
+        target,
+        '/tmp/staging-entry.mjs',
+      ),
+    ).toThrow(/run_worker_first: true/);
+    expect(() =>
+      assertStagingWranglerConfig(
+        { ...wrangler, main: '/app/.cloudflare/output/v1/workers/default/bundle/index.js' },
+        target,
+        '/app/.cloudflare/output/v1/workers/default/bundle/index.js',
+      ),
+    ).toThrow(/unprotected adapter bundle\/index\.js/);
+
+    const migrateWrangler = buildWranglerConfig(target, {
+      migrationsDir: './drizzle',
+    });
+    expect(migrateWrangler.preview_urls).toBeUndefined();
+    expect(migrateWrangler.workers_dev).toBeUndefined();
   });
 
   it('rejects mismatched built worker.config.json against resolved target', () => {
