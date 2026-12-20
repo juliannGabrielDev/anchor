@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   assertRemoteD1MatchesTarget,
+  assertStagingWranglerConfig,
   assertWorkerConfigMatchesTarget,
   buildWranglerConfig,
   resolveStagingCommandTarget,
@@ -18,6 +19,43 @@ const BUILT_WORKER_DIR = resolve(APP_DIR, '.cloudflare/output/v1/workers/default
 const BUILT_WORKER_CONFIG = resolve(BUILT_WORKER_DIR, 'worker.config.json');
 const BUILT_WORKER_ENTRY = resolve(BUILT_WORKER_DIR, 'bundle/index.js');
 const BUILT_ASSETS_DIR = resolve(BUILT_WORKER_DIR, 'assets');
+const STAGING_GATE_MODULE = resolve(APP_DIR, 'scripts/staging-gate.mjs');
+
+/**
+ * Generates a staging-only Worker entrypoint wrapper that enforces the
+ * admission gate before delegating to the built SvelteKit 3 Cloudflare Worker.
+ *
+ * @param {string} configDir
+ * @param {string} workerEntryPath
+ * @param {string} [gateModulePath]
+ * @returns {string}
+ */
+export function writeStagingGateEntrypoint(
+  configDir,
+  workerEntryPath,
+  gateModulePath = STAGING_GATE_MODULE,
+) {
+  if (!existsSync(gateModulePath)) {
+    throw new Error(`Staging gate module is missing: ${gateModulePath}`);
+  }
+  const entryPath = join(configDir, 'staging-entry.mjs');
+  /** @param {string} targetPath */
+  const toRelativeImport = (targetPath) => {
+    const rel = relative(configDir, targetPath).replaceAll('\\', '/');
+    return rel.startsWith('.') ? rel : `./${rel}`;
+  };
+  const workerImport = toRelativeImport(workerEntryPath);
+  const gateImport = toRelativeImport(gateModulePath);
+  const source = [
+    `import delegate from ${JSON.stringify(workerImport)};`,
+    `import { createStagingGateHandler } from ${JSON.stringify(gateImport)};`,
+    '',
+    'export default createStagingGateHandler(delegate);',
+    '',
+  ].join('\n');
+  writeFileSync(entryPath, source);
+  return entryPath;
+}
 
 /**
  * @param {string} configDir
@@ -138,11 +176,15 @@ export function runStagingCommand(command, extraArgs = [], processEnv = process.
     const builtConfig = JSON.parse(readFileSync(BUILT_WORKER_CONFIG, 'utf8'));
     assertWorkerConfigMatchesTarget(builtConfig, target);
 
+    const stagingEntryPath = writeStagingGateEntrypoint(tempDir, BUILT_WORKER_ENTRY);
     const wranglerConfig = buildWranglerConfig(target, {
-      main: BUILT_WORKER_ENTRY,
+      main: stagingEntryPath,
       assetsDirectory: BUILT_ASSETS_DIR,
+      runWorkerFirst: true,
       workersDev: true,
+      previewUrls: false,
     });
+    assertStagingWranglerConfig(wranglerConfig, target, stagingEntryPath);
     const configPath = writeTempWranglerConfig(tempDir, wranglerConfig);
 
     console.log(`Deploying Anchor to staging Worker (${target.workerName} / ${target.dbName})...`);

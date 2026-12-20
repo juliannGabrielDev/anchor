@@ -6,8 +6,8 @@
 | Tooling | Bun workspaces, Biome, `svelte-check` | Implemented; frozen install and `bun run check` pass locally and in CI |
 | Tests | Vitest and Playwright (Chromium) | Implemented; unit tests and bilingual E2E flow pass locally and in CI |
 | Worker smoke | Cloudflare `vite preview` (`@cloudflare/vite-plugin` / `workerd`) | Implemented via `apps/anchor/scripts/worker-smoke.mjs` and `apps/anchor/cloudflare.config.ts` |
-| Infrastructure | Cloudflare Workers, Wrangler, D1 | Local-only D1 binding `DB` verified (`ANCHOR-DB-001`, PR #7); `anchor-staging` / `anchor-staging-db` validated (`ANCHOR-DB-002`, PR #8, CI `50554123824`); production remains reserved/unprovisioned |
-| Database / ORM | Drizzle ORM, Drizzle Kit | Local-only validation merged (`ANCHOR-DB-001`, PR #7, CI `50544549251`); remote staging D1 migration and persistence across redeploys verified (`ANCHOR-DB-002`, PR #8, CI `50554123824`); Better Auth/OIDC remain pending (ADR-004) |
+| Infrastructure | Cloudflare Workers, Wrangler, D1 | Local-only D1 binding `DB` verified (`ANCHOR-DB-001`, PR #7); `anchor-staging` / `anchor-staging-db` validated (`ANCHOR-DB-002`, PR #8, CI `50554123824`; `v0.2.0` published at `ae9b154`, CI `50555981442`); staging-only Worker admission gate (`staging-gate.mjs`, native `timingSafeEqual`, `assets.run_worker_first: true`, `preview_urls: false`) deployed and verified on `anchor-staging` (`f866eaba`, `ANCHOR-SEC-004`, [ADR-006](adr/006.md)); Cloudflare Access rejected for `v0.3.0` (Zero Trust requires payment details); production remains reserved/unprovisioned |
+| Database / ORM | Drizzle ORM, Drizzle Kit | Local-only validation merged (`ANCHOR-DB-001`, PR #7, CI `50544549251`); remote staging D1 migration and persistence via administrative queries verified (`ANCHOR-DB-002`, PR #8, CI `50554123824`); Drizzle CRUD inside the deployed Worker and Better Auth/OIDC remain pending (`ADR-004` stays `Conditional`) |
 | Candidates | Better Auth, OAuth Provider | Conditional (ADR-004); require staging proof before adoption |
 
 ## Implemented versions (from `bun.lock` and manifests)

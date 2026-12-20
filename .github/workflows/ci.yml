@@ -123,5 +123,8 @@ jobs:
       - name: Run Worker SSR and asset exposure smoke test
         run: bun run test:worker
 
+      - name: Run staging admission gate smoke test
+        run: bun run test:staging-gate
+
       - name: Run local D1 and Drizzle Worker integration test
         run: bun run test:db
